@@ -1,18 +1,14 @@
 import sys
 import os
+from unittest.mock import MagicMock, patch
+import mysql.connector
+from datetime import datetime, timezone
+
+# Ensure project root is importable
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import process_emails
-import mysql.connector
-import json
-from unittest.mock import MagicMock, patch
 
-
-
-# Load rules for reference
-with open("rules.json", "r") as f:
-    RULES = json.load(f)
-
-# ---------- Helper: Insert a fake email into DB ----------
+# ------------------- Helper: Insert a fake email into DB -------------------
 def insert_fake_email(email_id, sender, subject, date_received):
     conn = mysql.connector.connect(**process_emails.DB_CONFIG)
     cursor = conn.cursor()
@@ -24,22 +20,42 @@ def insert_fake_email(email_id, sender, subject, date_received):
     cursor.close()
     conn.close()
 
-# ---------- Integration Test ----------
-def test_process_emails_applies_rules(monkeypatch):
-    # 1. Insert a fake email into DB that should match "Job portals & alerts"
+
+# ------------------- Integration Test -------------------
+@patch("process_emails.json.load", return_value=[
+    {
+        "name": "HappyFox - assignment emails",
+        "match": "any",
+        "conditions": [
+            { "field": "from", "predicate": "contains", "value": "happyfox.hire.trakstar.com" },
+            { "field": "subject", "predicate": "contains", "value": "HappyFox - Assignment" }
+        ],
+        "actions": [
+            { "action": "move", "destination": "HappyFox" },
+            { "action": "mark_as_read" }
+        ]
+    }
+])
+def test_process_emails_applies_rules(_mock_json_load, monkeypatch):
+    # 1️⃣ Insert a fake email that matches the rule
     insert_fake_email(
-        "test-integration-1",
-        "LinkedIn Job Alerts <jobalerts-noreply@linkedin.com>",
-        "Data Scientist role at Company",
-        "2025-08-12 10:00:00"
+        "integration-1",  # Remove 'test-' prefix so API is called
+        "happyfox.hire.trakstar.com",  # matches 'from' condition
+        "HappyFox - Assignment",       # matches 'subject' condition
+        datetime(2025, 8, 12, 10, 0, 0, tzinfo=timezone.utc)
     )
 
-    # 2. Mock Gmail API service
+    # 2️⃣ Mock Gmail API service
     fake_service = MagicMock()
     monkeypatch.setattr(process_emails, "get_gmail_service", lambda: fake_service)
 
-    # 3. Run process_emails
+    # 3️⃣ Run process_emails
     process_emails.process_emails()
 
-    # 4. Check that Gmail modify API was called (meaning a rule applied)
-    assert fake_service.users().messages().modify.called, "Gmail API was not called — rule might not have matched!"
+    # 4️⃣ Assert Gmail API was called (rule matched and action executed)
+    assert fake_service.users().messages().modify.called, \
+        "Gmail API was not called — rule might not have matched!"
+
+    # 5️⃣ Optional: Print call arguments for verification
+    calls = fake_service.users().messages().modify.call_args_list
+    print("Gmail API called with:", calls)
