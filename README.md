@@ -34,6 +34,10 @@ happyfox-assignment/
 ├── run_all.py            # (Optional) Run fetch + process together
 ├── run_tests.py          # Run all tests with coverage
 ├── tests/                # Unit & integration tests
+├── screenshots/
+│   ├── dashboard.png
+│   └── mysql_emails.png
+├── app.py                # (Optional) Streamlit dashboard to view emails and rules
 └── README.md             # Documentation
 
 ## Prerequisites
@@ -93,15 +97,13 @@ Process stored emails using rules:
 
 ```bash
 python process_emails.py
-```
-
-Run both steps together:
-
-```bash
-python run_all.py
 
 ---
+## Optional Dashboard (Streamlit)
+To make viewing emails and rule matches easier, a simple Streamlit dashboard is included.
+
+Run the dashboard with:
+streamlit run app.py
 
 ## Author
-
 Shrei Nithi RJ
