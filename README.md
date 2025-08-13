@@ -36,7 +36,8 @@ happyfox-assignment/
 ├── tests/                # Unit & integration tests
 ├── screenshots/
 │   ├── dashboard.png
-│   └── mysql_emails.png
+│   ├── mysql_emails.png
+│   └── coveragereport.png
 ├── app.py                # (Optional) Streamlit dashboard to view emails and rules
 └── README.md             # Documentation
 
