@@ -7,9 +7,6 @@ from google.auth.transport.requests import Request
 from datetime import datetime
 import re
 
-# -----------------------
-# MySQL Configuration
-# -----------------------
 DB_CONFIG = {
     "host": "localhost",
     "user": "root",
@@ -17,9 +14,6 @@ DB_CONFIG = {
     "database": "happyfox"
 }
 
-# -----------------------
-# Gmail API Configuration
-# -----------------------
 SCOPES = ["https://www.googleapis.com/auth/gmail.modify"]
 
 

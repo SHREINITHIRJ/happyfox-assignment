@@ -102,47 +102,6 @@ python run_all.py
 
 ---
 
-## Running Tests
-
-To run all **unit & integration tests** with coverage:
-
-```bash
-python run_tests.py
-```
-
-To generate an **HTML coverage report**:
-
-```bash
-pytest --cov=. --cov-report=html
-
-Then open `htmlcov/index.html` in your browser.
-
----
-
-##  Sample Test Output
-
-=========================================================== test session starts ===========================================================
-platform win32 -- Python 3.12.0, pytest-8.4.1
-collected 13 items
-
-tests/test_fetch_emails.py ...                                                                                                      [ 23%]
-tests/test_integration.py .                                                                                                         [ 30%]
-tests/test_match_logic.py .........                                                                                                 [100%]
-
-============================================================= tests coverage =============================================================
-Name                         Stmts   Miss  Cover
-----------------------------------------------------------
-fetch_emails.py                 66     15    77%
-process_emails.py               60      1    98%
-tests\test_fetch_emails.py      34      0   100%
-tests\test_integration.py       22      0   100%
-tests\test_match_logic.py       57      0   100%
-TOTAL                          246     23    91%
-=========================================================== 13 passed in 4.07s ============================================================
-```
-
----
-
 ## Author
 
 Shrei Nithi RJ

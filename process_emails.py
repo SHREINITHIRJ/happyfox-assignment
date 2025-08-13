@@ -3,9 +3,6 @@ import mysql.connector
 from datetime import datetime, timedelta, timezone
 from fetch_emails import get_gmail_service
 
-# -----------------------
-# MySQL Configuration
-# -----------------------
 DB_CONFIG = {
     "host": "localhost",
     "user": "root",
@@ -13,16 +10,13 @@ DB_CONFIG = {
     "database": "happyfox"
 }
 
-# -----------------------
-# Load Rules
-# -----------------------
 with open("rules.json", "r") as f:
     RULES = json.load(f)
 
 def fetch_emails_from_mysql():
     conn = mysql.connector.connect(**DB_CONFIG)
     cursor = conn.cursor(dictionary=True)
-    cursor.execute("SELECT * FROM emails ORDER BY date_received DESC LIMIT 50")
+    cursor.execute("SELECT * FROM emails ORDER BY date_received DESC LIMIT 20")
     rows = cursor.fetchall()
     cursor.close()
     conn.close()
@@ -45,7 +39,7 @@ def match_condition(email, condition):
             email_dt = email.get("date_received")
 
             if not isinstance(email_dt, datetime):
-                return False  # invalid date format
+                return False  
 
             if email_dt.tzinfo is None:
                 email_dt = email_dt.replace(tzinfo=timezone.utc)
@@ -54,12 +48,12 @@ def match_condition(email, condition):
         except Exception:
             return False
     else:
-        return False  # Unknown field
+        return False  
 
     if predicate == "contains":
         return value.lower() in field_value
     else:
-        return False  # Unknown predicate
+        return False 
 
 
 def matches_rule(email, rule):
@@ -70,7 +64,7 @@ def matches_rule(email, rule):
 
 def apply_actions(service, email, actions):
     for action in actions:
-        # Skip Gmail API calls for fake/test emails
+        
         is_fake_id = str(email.get("id", "")).startswith("test-")
 
         if action["action"] == "mark_as_read":
@@ -107,7 +101,7 @@ def process_emails():
             if matches_rule(email, rule):
                 print(f"[Rule Matched: {rule['name']}] -> {email['subject']}")
                 apply_actions(service, email, rule['actions'])
-                break  # Only apply the first matching rule
+                break 
 
 if __name__ == "__main__":
     process_emails()
