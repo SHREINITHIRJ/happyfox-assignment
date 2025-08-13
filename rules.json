@@ -1,0 +1,51 @@
+[
+  {
+    "name": "HappyFox - assignment emails",
+    "match": "any",
+    "conditions": [
+      { "field": "from", "predicate": "contains", "value": "happyfox.hire.trakstar.com" },
+      { "field": "subject", "predicate": "contains", "value": "HappyFox - Assignment" }
+    ],
+    "actions": [
+      { "action": "move", "destination": "HappyFox" },
+      { "action": "mark_as_read" }
+    ]
+  },
+  {
+    "name": "Job portals & alerts",
+    "match": "any",
+    "conditions": [
+      { "field": "from", "predicate": "contains", "value": "linkedin.com" },
+      { "field": "from", "predicate": "contains", "value": "internshala.com" },
+      { "field": "from", "predicate": "contains", "value": "jobsora.com" },
+      { "field": "from", "predicate": "contains", "value": "jobalerts-noreply@linkedin.com" }
+    ],
+    "actions": [
+      { "action": "mark_as_read" },
+      { "action": "move", "destination": "JobAlerts" }
+    ]
+  },
+  {
+    "name": "Promotions & newsletters",
+    "match": "any",
+    "conditions": [
+      { "field": "subject", "predicate": "contains", "value": "Flash sale" },
+      { "field": "from", "predicate": "contains", "value": "nykaa.com" },
+      { "field": "from", "predicate": "contains", "value": "udemy.com" }
+    ],
+    "actions": [
+      { "action": "move", "destination": "Promotions" }
+    ]
+  },
+  {
+    "name": "Recent emails (last 1 day)",
+    "match": "all",
+    "conditions": [
+      { "field": "received", "predicate": "less than", "value": "1 day" }
+    ],
+    "actions": [
+      { "action": "mark_as_unread" },
+      { "action": "move", "destination": "Recent" }
+    ]
+  }
+]
